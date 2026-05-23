@@ -17,3 +17,12 @@ export const registerUserWithEmailAndPasswordInput = z.object({
 export const registerUserWithEmailAndPasswordOutput = z.object({
   id: z.string().describe("id of the newly registered user"),
 });
+
+export const loginUserWithEmailAndPasswordInput = z.object({
+  email: z.string().email().lowercase().describe("email of the user"),
+  password: z.string().optional().describe("password of the user"),
+});
+
+export const loginUserWithEmailAndPasswordOutput = z.object({
+  token: z.string().describe("access token of the user"),
+});

@@ -18,6 +18,18 @@ export const registerUserWithEmailAndPasswordInput = z.object({
   password: z.string().optional().describe("password of the user"),
 });
 
-export type RegisterUserWithEmailAndPasswordInputType = z.infer<
+export const loginUserWithEmailAndPasswordInput = z.object({
+  email: z
+    .string()
+    .email({ message: "invalid email address" })
+    .lowercase()
+    .describe("email of the user"),
+  password: z.string().optional().describe("password of the user"),
+});
+
+export type registerUserWithEmailAndPasswordInputType = z.infer<
   typeof registerUserWithEmailAndPasswordInput
+>;
+export type LoginUserWithEmailAndPasswordInputType = z.infer<
+  typeof loginUserWithEmailAndPasswordInput
 >;

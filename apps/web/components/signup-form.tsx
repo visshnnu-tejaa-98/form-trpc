@@ -17,7 +17,7 @@ type SignupFormValues = {
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
   const { mutateAsync: registerUserWithEmailAndPassword } =
-    trpc.auth.registerUserWithEMailAndPassword.useMutation();
+    trpc.auth.registerUserWithEmailAndPassword.useMutation();
 
   const {
     register,
@@ -38,9 +38,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 
   const onSubmit: SubmitHandler<SignupFormValues> = async (values) => {
     const { firstName, lastName, email, password } = values;
-    const { id } = await registerUserWithEmailAndPassword({ firstName, lastName, email, password });
-
-    console.log({ id });
+    await registerUserWithEmailAndPassword({ firstName, lastName, email, password });
   };
 
   return (

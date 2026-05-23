@@ -1,11 +1,12 @@
-import crypto, { createHmac, randomBytes } from "crypto";
 import { db, eq } from "@repo/database";
 import { usersTable } from "@repo/database/schema";
 import {
+  LoginUserWithEmailAndPasswordInputType,
   registerUserWithEmailAndPasswordInput,
-  RegisterUserWithEmailAndPasswordInputType,
+  registerUserWithEmailAndPasswordInputType,
 } from "./model";
-import { createSalt, hashPassword } from "../utils/crypto";
+import { createSalt, hash, hashPassword } from "../utils/crypto";
+import { generateAccessToken, generateRefreshToken } from "../utils/jwt";
 
 class UserService {
   private getUserByEmail = async (email: string) => {
@@ -15,7 +16,7 @@ class UserService {
   };
 
   public registerUserWithEmailAndPassword = async (
-    payload: RegisterUserWithEmailAndPasswordInputType,
+    payload: registerUserWithEmailAndPasswordInputType,
   ) => {
     const { firstName, lastName, email, password } =
       await registerUserWithEmailAndPasswordInput.parseAsync(payload);
@@ -26,7 +27,6 @@ class UserService {
     const salt = createSalt(16);
     const hash = hashPassword(salt, password!);
 
-    // insert new user in to db
     const userInsertResult = await db
       .insert(usersTable)
       .values({ firstName, lastName, email, password: hash, salt })
@@ -37,6 +37,29 @@ class UserService {
 
     return {
       id: userInsertResult[0].id,
+    };
+  };
+
+  public loginUserWithEmailAndPassword = async (
+    payload: LoginUserWithEmailAndPasswordInputType,
+  ) => {
+    const { email, password } = payload;
+    const user = await this.getUserByEmail(email);
+
+    if (!user) throw new Error(`user with email ${email} does not exists!`);
+
+    const hashedPassword = hashPassword(user.salt!, password!);
+
+    if (hashedPassword !== user.password!) throw new Error(`invalid email 111 or password`);
+
+    const accessToken = generateAccessToken(user.id);
+    const refreshToken = generateRefreshToken(user.id);
+    const hashedAccessToken = hash(accessToken);
+
+    await db.update(usersTable).set({ refreshToken }).where(eq(usersTable.email, email));
+
+    return {
+      token: hashedAccessToken,
     };
   };
 }
