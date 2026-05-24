@@ -4,6 +4,7 @@ import { Button } from "~/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { trpc } from "~/trpc/client";
+import { useLogin } from "~/hooks/auth";
 
 type LoginFormValues = {
   email: string;
@@ -11,8 +12,7 @@ type LoginFormValues = {
 };
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"form">) {
-  const { mutateAsync: loginUserWithEmailAndPassword } =
-    trpc.auth.loginUserWithEmailAndPassword.useMutation();
+  const { loginUserWithEmailAndPasswordAsync } = useLogin();
   const {
     register,
     handleSubmit,
@@ -26,7 +26,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
 
   const onSubmit = async (values: LoginFormValues) => {
     const { email, password } = values;
-    await loginUserWithEmailAndPassword({ email, password });
+    await loginUserWithEmailAndPasswordAsync({ email, password });
   };
 
   return (
