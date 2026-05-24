@@ -52,8 +52,8 @@ class UserService {
 
     if (hashedPassword !== user.password!) throw new Error(`invalid email 111 or password`);
 
-    const accessToken = generateAccessToken(user.id);
-    const refreshToken = generateRefreshToken(user.id);
+    const accessToken = generateAccessToken({ id: user.id });
+    const refreshToken = generateRefreshToken({ id: user.id });
     const hashedAccessToken = hash(accessToken);
 
     await db.update(usersTable).set({ refreshToken }).where(eq(usersTable.email, email));

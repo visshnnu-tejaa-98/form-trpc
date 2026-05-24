@@ -27,9 +27,21 @@ export const loginUserWithEmailAndPasswordInput = z.object({
   password: z.string().optional().describe("password of the user"),
 });
 
+export const generateAccessTokenPayload = z.object({
+  id: z.string().describe("uuid of the user"),
+});
+
+export const generateRefreshTokenPayload = z.object({
+  id: z.string().describe("uuid of the user"),
+});
+
 export type registerUserWithEmailAndPasswordInputType = z.infer<
   typeof registerUserWithEmailAndPasswordInput
 >;
+
 export type LoginUserWithEmailAndPasswordInputType = z.infer<
   typeof loginUserWithEmailAndPasswordInput
 >;
+
+export type GenerateAccessTokenPayloadType = z.infer<typeof generateAccessTokenPayload>;
+export type GenerateRefreshTokenPayloadType = z.infer<typeof generateRefreshTokenPayload>;
