@@ -25,18 +25,26 @@ class UserService {
     if (existingUser) throw new Error(`User with email ${email} already exists`);
 
     const salt = createSalt(16);
-    const hash = hashPassword(salt, password!);
+    const hashedPassword = hashPassword(salt, password!);
 
     const userInsertResult = await db
       .insert(usersTable)
-      .values({ firstName, lastName, email, password: hash, salt })
+      .values({ firstName, lastName, email, password: hashedPassword, salt })
       .returning({ id: usersTable.id });
 
     if (!userInsertResult || userInsertResult.length === 0 || !userInsertResult[0]?.id)
       throw new Error("Something went wrong while creating an user");
 
+    const userId = userInsertResult[0].id;
+    const accessToken = generateAccessToken({ id: userId });
+    const refreshToken = generateRefreshToken({ id: userId });
+    const hashedAccessToken = hash(accessToken);
+
+    await db.update(usersTable).set({ refreshToken }).where(eq(usersTable.id, userId));
+
     return {
-      id: userInsertResult[0].id,
+      id: userId,
+      token: hashedAccessToken,
     };
   };
 

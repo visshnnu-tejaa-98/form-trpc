@@ -24,14 +24,15 @@ export const authRouter = router({
     })
     .input(registerUserWithEmailAndPasswordInput)
     .output(registerUserWithEmailAndPasswordOutput)
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const { firstName, lastName, email, password } = input;
-      const { id } = await userService.registerUserWithEmailAndPassword({
+      const { id, token } = await userService.registerUserWithEmailAndPassword({
         firstName,
         lastName,
         email,
         password,
       });
+      setAuthenticationCookie(ctx, token);
       return { id };
     }),
 
