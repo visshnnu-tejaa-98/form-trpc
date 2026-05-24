@@ -3,7 +3,6 @@ import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-import { trpc } from "~/trpc/client";
 import { useLogin } from "~/hooks/auth";
 
 type LoginFormValues = {

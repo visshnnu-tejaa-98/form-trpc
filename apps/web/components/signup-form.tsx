@@ -3,9 +3,7 @@ import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-
 import { useForm, SubmitHandler } from "react-hook-form";
-import { trpc } from "~/trpc/client";
 import { useSignUp } from "~/hooks/auth";
 
 type SignupFormValues = {

@@ -6,13 +6,29 @@ import {
   registerUserWithEmailAndPasswordInputType,
 } from "./model";
 import { createSalt, hash, hashPassword } from "../utils/crypto";
-import { generateAccessToken, generateRefreshToken } from "../utils/jwt";
+import { generateAccessToken, generateRefreshToken, verifyAccessToken } from "../utils/jwt";
 
 class UserService {
   private getUserByEmail = async (email: string) => {
     const result = await db.select().from(usersTable).where(eq(usersTable.email, email));
     if (!result || result.length === 0) return null;
     return result[0];
+  };
+
+  private getUserInfoById = async (id: string) => {
+    const user = await db
+      .select({
+        id: usersTable.id,
+        firstName: usersTable.firstName,
+        lastName: usersTable.lastName,
+        email: usersTable.email,
+        avatarUrl: usersTable.avatarUrl,
+      })
+      .from(usersTable)
+      .where(eq(usersTable.id, id));
+
+    if (!user || user.length === 0) return null;
+    return user[0];
   };
 
   public registerUserWithEmailAndPassword = async (
@@ -38,13 +54,12 @@ class UserService {
     const userId = userInsertResult[0].id;
     const accessToken = generateAccessToken({ id: userId });
     const refreshToken = generateRefreshToken({ id: userId });
-    const hashedAccessToken = hash(accessToken);
 
     await db.update(usersTable).set({ refreshToken }).where(eq(usersTable.id, userId));
 
     return {
       id: userId,
-      token: hashedAccessToken,
+      token: accessToken,
     };
   };
 
@@ -62,13 +77,22 @@ class UserService {
 
     const accessToken = generateAccessToken({ id: user.id });
     const refreshToken = generateRefreshToken({ id: user.id });
-    const hashedAccessToken = hash(accessToken);
 
     await db.update(usersTable).set({ refreshToken }).where(eq(usersTable.email, email));
 
     return {
-      token: hashedAccessToken,
+      token: accessToken,
     };
+  };
+
+  public getLoggedInUserInfo = async (token: string) => {
+    const { id } = verifyAccessToken(token);
+
+    const user = await this.getUserInfoById(id);
+
+    if (!user) throw new Error("User not found");
+
+    return { ...user };
   };
 }
 

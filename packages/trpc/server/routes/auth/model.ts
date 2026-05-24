@@ -26,3 +26,13 @@ export const loginUserWithEmailAndPasswordInput = z.object({
 export const loginUserWithEmailAndPasswordOutput = z.object({
   token: z.string().describe("access token of the user"),
 });
+
+export const getLoggedInUserInput = z.undefined();
+
+export const getLoggedInUserOutput = z.object({
+  id: z.string().describe("id of the user"),
+  firstName: z.string().describe("first name of the user"),
+  lastName: z.string().describe("last name of the user").nullable(),
+  email: z.string().describe("email of the user"),
+  avatarUrl: z.string().describe("avatar url of the user").nullable(),
+});

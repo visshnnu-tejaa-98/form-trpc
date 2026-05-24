@@ -22,4 +22,17 @@ const generateRefreshToken = (payload: GenerateRefreshTokenPayloadType) => {
   return jwt.sign(payload, secret, options);
 };
 
-export { generateAccessToken, generateRefreshToken };
+const verifyAccessToken = (token: string) => {
+  const secret = env.JWT_ACCESS_TOKEN_SECRET;
+
+  try {
+    const decoded = jwt.verify(token, secret);
+    const { id } = decoded as GenerateAccessTokenPayloadType;
+
+    return { id };
+  } catch (error) {
+    throw new Error("Invalid token");
+  }
+};
+
+export { generateAccessToken, generateRefreshToken, verifyAccessToken };

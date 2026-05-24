@@ -1,9 +1,11 @@
 import { z } from "../../schema";
 import { userService } from "../../services";
 import { publicProcedure, router } from "../../trpc";
-import { setAuthenticationCookie } from "../../utils/cookie";
+import { getAuthenticationCookie, setAuthenticationCookie } from "../../utils/cookie";
 import { generatePath } from "../../utils/path-generator";
 import {
+  getLoggedInUserInput,
+  getLoggedInUserOutput,
   loginUserWithEmailAndPasswordInput,
   loginUserWithEmailAndPasswordOutput,
   registerUserWithEmailAndPasswordInput,
@@ -51,5 +53,32 @@ export const authRouter = router({
       const { token } = await userService.loginUserWithEmailAndPassword({ email, password });
       setAuthenticationCookie(ctx, token);
       return { token };
+    }),
+
+  getLoggedInUserInfo: publicProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/getLoggedInUserInfo",
+        tags: TAGS,
+      },
+    })
+    .input(getLoggedInUserInput)
+    .output(getLoggedInUserOutput)
+    .query(async ({ ctx }) => {
+      const userToken = getAuthenticationCookie(ctx);
+
+      if (!userToken) throw new Error("User not loggedIn");
+
+      const { id, firstName, lastName, email, avatarUrl } =
+        await userService.getLoggedInUserInfo(userToken);
+
+      return {
+        id,
+        firstName,
+        lastName,
+        email,
+        avatarUrl,
+      };
     }),
 });
