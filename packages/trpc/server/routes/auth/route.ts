@@ -1,6 +1,7 @@
 import { z } from "../../schema";
 import { userService } from "../../services";
 import { publicProcedure, router } from "../../trpc";
+import { setAuthenticationCookie } from "../../utils/cookie";
 import { generatePath } from "../../utils/path-generator";
 import {
   loginUserWithEmailAndPasswordInput,
@@ -44,9 +45,10 @@ export const authRouter = router({
     })
     .input(loginUserWithEmailAndPasswordInput)
     .output(loginUserWithEmailAndPasswordOutput)
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const { email, password } = input;
       const { token } = await userService.loginUserWithEmailAndPassword({ email, password });
+      setAuthenticationCookie(ctx, token);
       return { token };
     }),
 });
